@@ -7,7 +7,7 @@ A modern, responsive, and scalable web application for a Mahjong-based hand bett
 ## 🚀 Key Features
 
 - **Dynamic Tile Value Scaling:** Non-number tiles (Dragons & Winds) dynamically adapt their values (+1 on wins, -1 on losses).
-- **Configurable Architecture:** Hand sizes (`HAND_SIZE`) and tile parameters are managed as configurable constants.
+- **Configurable Architecture:** Hand sizes  and tile parameters are managed as configurable constants.
 - **Reshuffling & Deck Logic:** Automatic deck recycling and reshuffling upon exhaustion (Game Over triggered on 3rd draw pile depletion).
 - **History & Leaderboard:** Tracks past hands with state visualization and persists the Top 5 scores locally.
 - **Push / Tie Handling:** Implemented **Option B (Push/Draw)** where identical hand values result in neutral draws (no score/value change).
