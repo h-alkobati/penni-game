@@ -1,76 +1,50 @@
-# React + TypeScript + Vite
+# 🧮 Mahjong Hand Betting Game
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+A modern, responsive, and scalable web application for a Mahjong-based hand betting game built with **React**, **TypeScript**, **Zustand**, and **Tailwind CSS**.
 
-Currently, two official plugins are available:
+---
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## 🚀 Key Features
 
-## React Compiler
+- **Dynamic Tile Value Scaling:** Non-number tiles (Dragons & Winds) dynamically adapt their values (+1 on wins, -1 on losses).
+- **Configurable Architecture:** Hand sizes (`HAND_SIZE`) and tile parameters are managed as configurable constants.
+- **Reshuffling & Deck Logic:** Automatic deck recycling and reshuffling upon exhaustion (Game Over triggered on 3rd draw pile depletion).
+- **History & Leaderboard:** Tracks past hands with state visualization and persists the Top 5 scores locally.
+- **Push / Tie Handling:** Implemented **Option B (Push/Draw)** where identical hand values result in neutral draws (no score/value change).
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+---
 
-## Expanding the ESLint configuration
+## 🏗️ Architecture & Scalability Strategy
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
+The application is architected with complete separation between domain/game logic and UI views:
 
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
+- `src/logic/` & `src/store/`: Pure TypeScript logic driving game state via Zustand. Completely independent of UI components to ensure seamless feature extension during the onsite assessment.
+- `src/components/`: Modular React components styled with Tailwind CSS and animated using `framer-motion`.
 
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
+---
 
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+## 🤖 AI Usage Transparency
 
-```
+In accordance with the evaluation instructions:
+- **Handwritten:** Core game engine architecture, state machine logic in Zustand, dynamic tile scaling rules, component structure, and animations.
+- **AI-Assisted:** Initial boilerplate setups, Tailwind color theme suggestions, and drafting scenario edge-case test cases.
 
-You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
+---
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
+## Development Notes
 
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+This project was developed with assistance from the GitHub Copilot extension in Visual Studio Code. Copilot was used as a coding assistant to help with code suggestions, improve development efficiency, and speed up implementation.
 
-```
-"# penni-game" 
+All code was reviewed, tested, and validated by the author before being included in the project.
+
+## 🛠️ Setup & Running Locally
+
+```bash
+# 1. Clone the repository
+git clone https://github.com/h-alkobati/penni-game.git
+
+# 2. Install dependencies
+npm install
+
+# 3. Start development server
+npm run dev
