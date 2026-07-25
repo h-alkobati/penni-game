@@ -2,6 +2,7 @@ import React from 'react';
 import { motion } from 'framer-motion';
 import type { Tile } from '../../types/game';
 import { Flame, Wind, Hash } from 'lucide-react';
+import { useGameStore } from '../../store/useGameStore';
 
 interface TileCardProps {
   tile: Tile;
@@ -10,6 +11,7 @@ interface TileCardProps {
 
 export const TileCard: React.FC<TileCardProps> = ({ tile, size = 'md' }) => {
   // Select colors and icons based on the tile category.
+  const { nonNumberValues } = useGameStore();
   const getCategoryStyles = () => {
     switch (tile.category) {
       case 'DRAGON':
@@ -69,7 +71,7 @@ export const TileCard: React.FC<TileCardProps> = ({ tile, size = 'md' }) => {
       <div className="w-full flex justify-between items-end">
         <span className="text-[10px] text-gray-500">Val</span>
         <span className={`px-1.5 py-0.5 rounded font-black text-xs ${style.badge}`}>
-          {tile.value}
+          {nonNumberValues[tile.name] ?? nonNumberValues[tile.name] ?? tile.value}
         </span>
       </div>
     </motion.div>

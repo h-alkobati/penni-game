@@ -18,7 +18,7 @@ const getInitialLeaderboard = (): LeaderboardEntry[] => {
 
 export const useGameStore = create<GameStore>((set, get) => ({
   status: 'IDLE',
-  drawPile: [],
+  drawPile: [], // The draw pile starts empty until a game is started
   discardPile: [],
   reshuffleCount: 0,
   currentHand: null,
@@ -26,7 +26,7 @@ export const useGameStore = create<GameStore>((set, get) => ({
   score: 0,
   nonNumberValues: createInitialNonNumberValues(),
   gameOverReason: null,
-  leaderboard: getInitialLeaderboard(),
+  leaderboard: getInitialLeaderboard(), // Load leaderboard from localStorage on initialization
 
   
   /**
@@ -35,26 +35,30 @@ export const useGameStore = create<GameStore>((set, get) => ({
    */
   startGame: () => {
     const initialNonNumber = createInitialNonNumberValues();
-
+    
     const deck = createFreshDeck(initialNonNumber);
     const initialTiles = deck.slice(0, GAME_CONFIG.tilesPerHand);
     const remainingDeck = deck.slice(GAME_CONFIG.tilesPerHand);
+    
 
+
+    // Calcuate the total value of the initial hand.
     const initialHand: Hand = {
       id: Date.now().toString(),
       tiles: initialTiles,
       totalValue: initialTiles.reduce((acc, t) => acc + t.value, 0),
     };
-
+    
+    // Set the initial game state.
     set({
       status: 'PLAYING',
-      drawPile: remainingDeck,
-      discardPile: [],
+      drawPile: remainingDeck, // Remaining tiles after dealing the initial hand
+      discardPile: [], // No tiles have been discarded yet
       reshuffleCount: 0,
       currentHand: initialHand,
       history: [],
       score: 0,
-      nonNumberValues: initialNonNumber,
+      nonNumberValues: initialNonNumber, // Reset dynamic values for special tiles
       gameOverReason: null,
     });
   },
@@ -67,13 +71,15 @@ export const useGameStore = create<GameStore>((set, get) => ({
    * @param bet - Player's bet choice ('HIGHER' | 'LOWER')
    */
   placeBetAndDeal: (bet: BetChoice) => {
-    const state = get();
+    const state = get(); // get all states;
     if (state.status !== 'PLAYING' || !state.currentHand) return;
 
     let currentDrawPile = [...state.drawPile];
+    
+    // Combine the current hand's tiles with the discard pile for reshuffling if needed.
     let currentDiscardPile = [...state.discardPile, ...state.currentHand.tiles];
     let reshuffleCount = state.reshuffleCount;
-
+    
     // Reshuffle when the draw pile cannot provide a complete hand.
     if (currentDrawPile.length < GAME_CONFIG.tilesPerHand) {
       reshuffleCount += 1;
@@ -86,18 +92,20 @@ export const useGameStore = create<GameStore>((set, get) => ({
         });
         return;
       }
-
-      // Combine a fresh deck with the discard pile, then shuffle the result.
-      // const freshDeck = createFreshDeck(state.nonNumberValues);
+      
+      
+      // Combine the draw and discard piles, shuffle, and reset the discard pile.
       const combined = [...currentDrawPile, ...currentDiscardPile];
+      
       currentDrawPile = shuffleDeck(combined);
       currentDiscardPile = [];
     }
-
+    // End Reshuffling logic
+    
     // Deal the next hand.
     const newTiles = currentDrawPile.slice(0, GAME_CONFIG.tilesPerHand);
     const nextDrawPile = currentDrawPile.slice(GAME_CONFIG.tilesPerHand);
-
+    
     const newHandValue = newTiles.reduce((acc, t) => acc + t.value, 0);
     const prevHandValue = state.currentHand.totalValue;
 
@@ -112,7 +120,7 @@ export const useGameStore = create<GameStore>((set, get) => ({
     const updatedNonNumberValues = { ...state.nonNumberValues };
     let triggerGameOverByValue = false;
     let gameOverTileName = '';
-
+    console.log(updatedNonNumberValues, 'updatedNonNumberValues');
     newTiles.forEach((tile) => {
       if (tile.category !== 'NUMBER' && !isTie) {
         const currentVal =
