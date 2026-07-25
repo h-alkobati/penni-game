@@ -1,19 +1,8 @@
 import { create } from 'zustand';
-import type { GameStore, Hand, BetChoice, LeaderboardEntry } from '../types/game';
+import type { GameStore, Hand, BetChoice } from '../types/game';
 import { GAME_CONFIG, createInitialNonNumberValues } from '../config/gameConfig';
 import { createFreshDeck, shuffleDeck } from '../utils/deckBuilder';
-
-
-const getInitialLeaderboard = (): LeaderboardEntry[] => {
-  if (typeof window === 'undefined') return [];
-  try {
-    const saved = localStorage.getItem('mahjong_leaderboard');
-    return saved ? JSON.parse(saved) : [];
-  } catch (e) {
-    console.error('Failed to load leaderboard from localStorage', e);
-    return [];
-  }
-};
+import { loadLeaderboard, saveLeaderboard } from './storageHelpers';
 
 
 export const useGameStore = create<GameStore>((set, get) => ({
@@ -26,7 +15,7 @@ export const useGameStore = create<GameStore>((set, get) => ({
   score: 0,
   nonNumberValues: createInitialNonNumberValues(),
   gameOverReason: null,
-  leaderboard: getInitialLeaderboard(), // Load leaderboard from localStorage on initialization
+  leaderboard: loadLeaderboard(), // Load leaderboard from localStorage on initialization
 
   
   /**
@@ -72,12 +61,16 @@ export const useGameStore = create<GameStore>((set, get) => ({
    */
   placeBetAndDeal: (bet: BetChoice) => {
     const state = get(); // get all states;
+
+    // If the game is not in a playable state, ignore the action.
     if (state.status !== 'PLAYING' || !state.currentHand) return;
 
+    // Create local copies of the draw and discard piles to manipulate during this action.
     let currentDrawPile = [...state.drawPile];
     
     // Combine the current hand's tiles with the discard pile for reshuffling if needed.
     let currentDiscardPile = [...state.discardPile, ...state.currentHand.tiles];
+    //  Get the current reshuffle count to track how many times the draw pile has been exhausted. 
     let reshuffleCount = state.reshuffleCount;
     
     // Reshuffle when the draw pile cannot provide a complete hand.
@@ -185,34 +178,17 @@ export const useGameStore = create<GameStore>((set, get) => ({
       });
     }
   },
-
-  resetGame: () => set({ status: 'IDLE', currentHand: null, history: [] }),
-
+  
   /**
    * Reset the game to an idle state.
    * Note: This preserves leaderboard and other persisted data.
    */
+  resetGame: () => set({ status: 'IDLE', currentHand: null, history: [] }),
 
-  saveScore: (playerName: string) => {
+// Save the player's score to the leaderboard and persist it in localStorage. 
+ saveScore: (playerName: string) => {
     const { score, leaderboard } = get();
-    const newEntry: LeaderboardEntry = {
-      id: Date.now().toString(),
-      playerName,
-      score,
-      date: new Date().toLocaleDateString(),
-    };
-
-    const updatedLeaderboard = [...leaderboard, newEntry]
-      .sort((a, b) => b.score - a.score)
-      .slice(0, GAME_CONFIG.leaderboardSize);
-
-    if (typeof window !== 'undefined') {
-    try {
-      localStorage.setItem('mahjong_leaderboard', JSON.stringify(updatedLeaderboard));
-    } catch (e) {
-      console.error('Failed to save score to localStorage', e);
-    }
-  }
+    const updatedLeaderboard = saveLeaderboard(playerName, score, leaderboard);
     set({ leaderboard: updatedLeaderboard });
   },
 }));
